@@ -1,0 +1,68 @@
+module broker_admin_conn_row
+import kahadb
+import kqm
+import services/common
+
+// One connection, as the console shows it. Reads : $item (connection id)
+// Ends   : ok with {row: {...}} or {row: ""} when the record is gone.
+//
+// idleMs comes from the record's remaining TTL: every authenticated call
+// resets it to 300s, so (300s - ttl) is the time since the last activity.
+workflow conn_row {
+  start: Load
+
+  state Load {
+    let connKey = "kqm:conn:${item}"
+    action kahadb/kv.Get(key: $connKey) as raw
+    on success when raw.found -> Decode
+    on success -> Gone
+  }
+
+  state Decode {
+    action kqm/json.Decode(text: $raw.value) as decoded
+    on success when decoded.valid -> Bind
+    on success -> Gone
+  }
+
+  state Bind {
+    action kqm/value.Of(payload: $decoded.value) as c
+    on success -> Ttl
+  }
+
+  state Ttl {
+    let connKey = "kqm:conn:${item}"
+    action kahadb/kv.TTL(key: $connKey) as left
+    on success -> Subs
+  }
+
+  state Subs {
+    let subsKey = "kqm:conn:${item}:subs"
+    action kahadb/set.SCard(key: $subsKey) as subs
+    on success -> Sent
+  }
+
+  state Sent {
+    let sentKey = "kqm:conn:${item}:sent"
+    action kahadb/kv.Get(key: $sentKey) as sent
+    on success -> Acked
+  }
+
+  state Acked {
+    let ackedKey = "kqm:conn:${item}:acked"
+    action kahadb/kv.Get(key: $ackedKey) as acked
+    on success -> Row
+  }
+
+  state Row {
+    let idle = 300000 - left.ttlMs
+    let sentCount = int(default(sent.value, 0))
+    let ackedCount = int(default(acked.value, 0))
+    action services/common/response.Response(value: {row: {id: $c.id, clientId: $c.clientId, username: $c.username, role: $c.role, remote: $c.remote, protocol: $c.protocol, userAgent: $c.userAgent, createdAt: $c.createdAt, createdMs: $c.createdMs, idleMs: $idle, subscriptions: $subs.count, sent: $sentCount, acked: $ackedCount}}, statusCode: 200) as r
+    end ok
+  }
+
+  state Gone {
+    action services/common/response.Response(value: {row: ""}, statusCode: 200) as r
+    end ok
+  }
+}

@@ -1,0 +1,100 @@
+module broker_region_fanout
+import kahadb
+import kqm
+import services/common
+
+// TopicRegion: deliver one published message to every subscription whose
+// destination matches (exact subscribers, then wildcard subscribers).
+// Reads : $msg
+//
+// A topic message with no subscribers is dropped, as JMS specifies - the
+// stored body is removed. Otherwise the body's reference count is set to the
+// number of subscriptions it was queued for; each ack decrements it and the
+// last one deletes the body.
+//
+// The count is guarded while copies are being queued: it starts at a large
+// number so that a fast subscriber acking its copy can never take it to zero
+// before the other subscriptions have been counted, then it is corrected to
+// the real number of takers (which frees the body at once if that is zero or
+// everyone has already acked).
+workflow fanout {
+  start: Register
+
+  state Register {
+    let destMember = "topic:${msg.dest}"
+    action kahadb/set.SAdd(key: "kqm:destinations", member: $destMember) as added
+    on success -> Guard
+  }
+
+  state Guard {
+    let refKey = "kqm:msg:${msg.id}:refs"
+    action kahadb/kv.IncrBy(key: $refKey, delta: 1073741824) as guard
+    on success -> Counter
+  }
+
+  state Counter {
+    let stat = "kqm:stat:topic:${msg.dest}:enqueued"
+    action kahadb/kv.Incr(key: $stat) as counted
+    on success -> Exact
+  }
+
+  state Exact {
+    let subsKey = "kqm:t:${msg.dest}:subs"
+    action kahadb/set.SMembers(key: $subsKey) as exactSubs
+    on success -> QueueExact
+  }
+
+  state QueueExact {
+    foreach s in <<exactSubs>> {
+      action kqm/flow.Call(target: "workflows/broker/region/deliver_to_sub") as exactDone
+    }
+    on success -> Patterns
+  }
+
+  state Patterns {
+    action kahadb/set.SMembers(key: "kqm:t:patterns") as patternSubs
+    on success -> QueuePatterns
+  }
+
+  state QueuePatterns {
+    foreach s in <<patternSubs>> {
+      action kqm/flow.Call(target: "workflows/broker/region/deliver_if_match") as patternDone
+    }
+    on success -> Settle
+  }
+
+  // How many subscriptions took the message? Each deliver_* call returns
+  // {taken: <subscriptionId>|null}; Pluck keeps the ones that did.
+  state Settle {
+    action kqm/list.Pluck(items: $exactDone, field: "taken") as exactTaken
+    on success -> SettlePatterns
+  }
+
+  state SettlePatterns {
+    action kqm/list.Pluck(items: $patternDone, field: "taken") as patternTaken
+    on success -> SetRefs
+  }
+
+  state SetRefs {
+    let adjust = exactTaken.count + patternTaken.count - 1073741824
+    let refKey = "kqm:msg:${msg.id}:refs"
+    action kahadb/kv.IncrBy(key: $refKey, delta: $adjust) as refs
+    on success when refs.value <= 0 -> Drop
+    on success -> Kept
+  }
+
+  state Kept {
+    action services/common/response.Response(value: {queued: $refs.value}, statusCode: 200) as r
+    end ok
+  }
+
+  state Drop {
+    action kqm/value.Of(payload: $msg.id) as mid
+    on success -> DropBody
+  }
+
+  state DropBody {
+    action kqm/flow.Call(target: "workflows/broker/store/del") as gone
+    end ok
+  }
+}

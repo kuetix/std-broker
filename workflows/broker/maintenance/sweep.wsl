@@ -1,0 +1,41 @@
+module broker_maintenance_sweep
+import kahadb
+import kqm
+import services/common
+
+// Runs every few seconds (kqm/scheduler.Every from startup).
+//   1. redeliver in-flight messages whose ack deadline passed
+//   2. close connections that stopped sending keepalives
+// Without it a message is only reclaimed when its consumer polls again.
+workflow sweep {
+  start: Subs
+
+  state Subs {
+    action kahadb/set.SMembers(key: "kqm:subs") as subIds
+    on success -> EachSub
+  }
+
+  state EachSub {
+    foreach item in <<subIds>> {
+      action kqm/flow.Call(target: "workflows/broker/maintenance/sweep_sub") as swept
+    }
+    on success -> Conns
+  }
+
+  state Conns {
+    action kahadb/set.SMembers(key: "kqm:connections") as connIds
+    on success -> EachConn
+  }
+
+  state EachConn {
+    foreach item in <<connIds>> {
+      action kqm/flow.Call(target: "workflows/broker/maintenance/sweep_conn") as checked
+    }
+    on success -> Done
+  }
+
+  state Done {
+    action services/common/response.Response(value: {swept: true}, statusCode: 200) as r
+    end ok
+  }
+}

@@ -1,0 +1,57 @@
+module broker_bootstrap_users
+import auth
+import jsondb
+import kqm
+import services/common
+
+// Seeds the broker's user store (the JAAS users file of ActiveMQ) once, at
+// startup. Existing users are never overwritten, so changing a password here
+// does NOT change an account that already exists.
+//
+// Passwords come from the environment, never from this file:
+//   KQM_ADMIN_PASSWORD   the "admin" user
+//   KQM_APP_PASSWORD     the "app" user
+// A variable is read only when its user has to be created. If it is unset the
+// broker refuses to start, except in development (APP_ENV=development or
+// KQM_ALLOW_DEV_PASSWORDS=1), where the devDefault below is used with a warning.
+const {
+    users: [
+        { id: "admin", role: "admin", env: "KQM_ADMIN_PASSWORD", devDefault: "admin-change-me" },
+        { id: "app",   role: "user",  env: "KQM_APP_PASSWORD",   devDefault: "app-change-me" }
+    ]
+}
+
+workflow users {
+  start: Seed
+
+  state Seed {
+    foreach u in <<users>> {
+      action kqm/flow.Call(target: "workflows/broker/bootstrap/seed_user") as seeded
+    }
+    on success -> Check
+    on fail -> Failed
+  }
+
+  // kqm/flow.Call reports a failed callee as ok=false, not as a step error, so
+  // a user that could not be created (no password) has to be looked for here.
+  state Check {
+    action kqm/list.Where(items: $seeded, field: "ok", equals: false) as problems
+    on success when problems.count > 0 -> NotSeeded
+    on success -> Done
+  }
+
+  state NotSeeded {
+    action services/common/response.Response(value: {error: "could not provision the broker's users", failures: $problems.items}, statusCode: 500) as r
+    end fail
+  }
+
+  state Failed {
+    action services/common/response.Response(value: {error: $error.message}, statusCode: 500) as r
+    end fail
+  }
+
+  state Done {
+    action services/common/response.Response(value: {seeded: $seeded}, statusCode: 200) as r
+    end ok
+  }
+}

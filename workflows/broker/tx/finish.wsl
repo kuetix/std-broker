@@ -1,0 +1,21 @@
+module broker_tx_finish
+import kahadb
+import kqm
+import services/common
+
+// Forget a settled transaction. Reads : $url.transactionId
+workflow finish {
+  start: Msgs
+
+  state Msgs {
+    let msgsKey = "kqm:tx:${url.transactionId}:msgs"
+    action kahadb/kv.Del(key: $msgsKey) as a
+    on success -> Owner
+  }
+
+  state Owner {
+    let ownerKey = "kqm:tx:${url.transactionId}:owner"
+    action kahadb/kv.Del(key: $ownerKey) as b
+    end ok
+  }
+}

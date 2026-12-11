@@ -1,0 +1,42 @@
+module broker_region_route
+import kahadb
+import kqm
+import services/common
+
+// Region dispatch: hand a stored message to its destination region.
+// Reads : $msg  (already persisted by store/put)
+//
+//   queue -> QueueRegion : append to the queue's pending list
+//   topic -> TopicRegion : fan out to every matching subscription
+workflow route {
+  start: Kind
+
+  state Kind {
+    action kqm/value.Of(payload: true) as branch
+    on success when msg.kind == "queue" -> Enqueue
+    on success -> FanOut
+  }
+
+  state Enqueue {
+    let pending = "kqm:q:${msg.dest}:pending"
+    action kahadb/list.LPush(key: $pending, value: $msg.id) as pushed
+    on success -> Register
+  }
+
+  state Register {
+    let destMember = "queue:${msg.dest}"
+    action kahadb/set.SAdd(key: "kqm:destinations", member: $destMember) as added
+    on success -> Count
+  }
+
+  state Count {
+    let stat = "kqm:stat:queue:${msg.dest}:enqueued"
+    action kahadb/kv.Incr(key: $stat) as counted
+    end ok
+  }
+
+  state FanOut {
+    action kqm/flow.Call(target: "workflows/broker/region/fanout") as fan
+    end ok
+  }
+}

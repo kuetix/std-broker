@@ -1,0 +1,85 @@
+module broker_bootstrap_seed_user
+import auth
+import jsondb
+import kahadb
+import kqm
+import services/common
+
+// Reads $u {id, role, env, devDefault}; makes sure the user exists in the replicated store (kqm:user:<id>).
+//   1. already there: nothing to do;
+//   2. an older install kept users in the jsondb files: copy that account over (so a password changed in the
+//      console is not lost by the move);
+//   3. otherwise create it from the environment. The password is looked up (kqm/env.Secret) only then.
+workflow seed_user {
+  start: Exists
+
+  state Exists {
+    let userKey = "kqm:user:${u.id}"
+    action kahadb/kv.Get(key: $userKey) as present
+    on success when present.found -> Skip
+    on success -> Legacy
+  }
+
+  // Only look in the old store when it is configured: a fresh cluster node has no JSONDB_PATH, and a
+  // failed jsondb step is not something a workflow can step around.
+  state Legacy {
+    action kqm/env.Configured(names: "JSONDB_PATH") as legacyStore
+    on success when legacyStore.configured -> LegacyExists
+    on success -> Password
+  }
+
+  state LegacyExists {
+    action jsondb/document.Exists(path: "", collection: "users", id: $u.id) as old
+    on success when old.exists -> LegacyRead
+    on success -> Password
+    on fail -> Password
+  }
+
+  state LegacyRead {
+    action jsondb/document.Get(path: "", collection: "users", id: $u.id) as oldDoc
+    on success -> LegacyEncode
+    on fail -> Password
+  }
+
+  state LegacyEncode {
+    action kqm/json.Encode(value: {id: $u.id, role: $oldDoc.role, passwordHash: $oldDoc.passwordHash}) as oldText
+    on success -> LegacyStore
+  }
+
+  state LegacyStore {
+    let userKey = "kqm:user:${u.id}"
+    action kahadb/kv.Set(key: $userKey, value: $oldText.text, ttlSeconds: 0) as moved
+    end ok
+  }
+
+  state Password {
+    action kqm/env.Secret(name: $u.env, devDefault: $u.devDefault) as secret
+    on success -> Hash
+  }
+
+  state Hash {
+    action auth/password.HashPassword(password: $secret.value, min: 1) as hash
+    on success -> Doc
+  }
+
+  state Doc {
+    action kqm/value.Of(payload: {id: $u.id, role: $u.role, passwordHash: $hash}) as doc
+    on success -> Encode
+  }
+
+  state Encode {
+    action kqm/json.Encode(value: $doc) as docText
+    on success -> Put
+  }
+
+  state Put {
+    let userKey = "kqm:user:${u.id}"
+    action kahadb/kv.Set(key: $userKey, value: $docText.text, ttlSeconds: 0) as stored
+    end ok
+  }
+
+  state Skip {
+    action services/common/response.Response(value: {skipped: true}, statusCode: 200) as r
+    end ok
+  }
+}

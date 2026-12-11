@@ -1,0 +1,61 @@
+module broker_maintenance_sweep_conn
+import kahadb
+import kqm
+import services/common
+
+// Reads : $item (connection id). A connection whose record has expired
+// (no keepalive for 300s) is closed: non-durable subscriptions dropped, index
+// entry removed - the broker's InactivityMonitor.
+workflow sweep_conn {
+  start: Alive
+
+  state Alive {
+    let connKey = "kqm:conn:${item}"
+    action kahadb/kv.Get(key: $connKey) as rec
+    on success when rec.found -> Fine
+    on success -> Dead
+  }
+
+  state Fine {
+    action services/common/response.Response(value: {alive: $item}, statusCode: 200) as r
+    end ok
+  }
+
+  state Dead {
+    action kqm/value.Of(payload: $item) as cid
+    on success -> Subs
+  }
+
+  state Subs {
+    action kqm/flow.Call(target: "workflows/broker/consumer/close_subs") as closedSubs
+    on success -> Unindex
+  }
+
+  state Unindex {
+    action kahadb/set.SRem(key: "kqm:connections", member: $item) as removed
+    on success -> Left
+  }
+
+  state Left {
+    let connSubs = "kqm:conn:${item}:subs"
+    action kahadb/kv.Del(key: $connSubs) as cleared
+    on success -> DropSent
+  }
+
+  state DropSent {
+    let sentKey = "kqm:conn:${item}:sent"
+    action kahadb/kv.Del(key: $sentKey) as d1
+    on success -> DropAcked
+  }
+
+  state DropAcked {
+    let ackedKey = "kqm:conn:${item}:acked"
+    action kahadb/kv.Del(key: $ackedKey) as d2
+    on success -> Done
+  }
+
+  state Done {
+    action services/common/response.Response(value: {expired: $item}, statusCode: 200) as r
+    end ok
+  }
+}

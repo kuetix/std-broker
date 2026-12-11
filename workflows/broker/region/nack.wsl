@@ -1,0 +1,110 @@
+module broker_region_nack
+import decision
+import kahadb
+import kqm
+import services/common
+
+// RedeliveryPolicy as a std-decision ruleset: redeliver or dead-letter?
+// Reads  : $mid, $sub, $cause  (nack | timeout | poison)
+// Writes : $verdict {outcome: redelivered | dead-lettered}
+//
+// Rule conditions live below; priorities / outcomes / the default
+// ("redeliver") are decisions/redelivery-policy.json.
+workflow nack {
+  start: Deliveries
+
+  // How many times has this message already been handed out?
+  state Deliveries {
+    let dcKey = "${sub.sourceKey}:dc:${mid}"
+    action kahadb/kv.Get(key: $dcKey) as seen
+    on success -> Facts
+  }
+
+  state Facts {
+    action kqm/value.Of(payload: {deliveries: $seen.value??1, maxRedeliveries: $sub.maxRedeliveries, reason: $cause}) as policyFacts
+    on success -> Prepare
+  }
+
+  state Prepare {
+    action decision/facts.Prepare(ruleset: "redelivery-policy", facts: $policyFacts) as f
+    on success -> Poison
+    on fail -> Redeliver
+  }
+
+  state Poison {
+    action decision/cond.Text(value: $f.facts.reason, op: "eq", other: "poison") as isPoison
+    on success -> PoisonFire
+    on fail -> PoisonSkip
+  }
+  state PoisonFire {
+    action decision/rule.Fire(id: "poison", outcome: "", reason: "consumer marked the message poison") as ruled
+    on success -> Exhausted
+  }
+  state PoisonSkip {
+    action decision/rule.Skip(id: "poison") as ruled
+    on success -> Exhausted
+  }
+
+  state Exhausted {
+    action decision/cond.Number(value: $f.facts.deliveries, op: "gt", threshold: $f.facts.maxRedeliveries, upper: 0) as tooMany
+    on success -> ExhaustedFire
+    on fail -> ExhaustedSkip
+  }
+  state ExhaustedFire {
+    action decision/rule.Fire(id: "exhausted", outcome: "", reason: "redelivery limit reached") as ruled
+    on success -> Expired
+  }
+  state ExhaustedSkip {
+    action decision/rule.Skip(id: "exhausted") as ruled
+    on success -> Expired
+  }
+
+  state Expired {
+    action decision/cond.Text(value: $f.facts.reason, op: "eq", other: "expired") as isExpired
+    on success -> ExpiredFire
+    on fail -> ExpiredSkip
+  }
+  state ExpiredFire {
+    action decision/rule.Fire(id: "expired", outcome: "", reason: "message expired") as ruled
+    on success -> Decide
+  }
+  state ExpiredSkip {
+    action decision/rule.Skip(id: "expired") as ruled
+    on success -> Decide
+  }
+
+  state Decide {
+    action decision/engine.Decide(ruleset: "redelivery-policy") as decided
+    on success when decided.outcome == "dead-letter" -> Bury
+    on success -> Redeliver
+    on fail -> Redeliver
+  }
+
+  state Bury {
+    action kqm/flow.Call(target: "workflows/broker/region/dead_letter") as buried
+    on success -> Buried
+  }
+
+  state Buried {
+    action kqm/value.Of(payload: {outcome: "dead-lettered"}) as verdict
+    end ok
+  }
+
+  // Back to the tail of the pending list = next to be popped.
+  state Redeliver {
+    let inflightKey = "${sub.sourceKey}:inflight"
+    action kahadb/zset.ZRem(key: $inflightKey, member: $mid) as released
+    on success -> Requeue
+  }
+
+  state Requeue {
+    let pendingKey = "${sub.sourceKey}:pending"
+    action kahadb/list.RPush(key: $pendingKey, value: $mid) as requeued
+    on success -> Redelivered
+  }
+
+  state Redelivered {
+    action kqm/value.Of(payload: {outcome: "redelivered"}) as verdict
+    end ok
+  }
+}

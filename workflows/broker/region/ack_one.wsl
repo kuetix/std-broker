@@ -1,0 +1,106 @@
+module broker_region_ack_one
+import kahadb
+import kqm
+import services/common
+
+// Settle ONE message on a subscription.
+// Reads : $item (message id), $sub, $json.type  (ack | nack | poison)
+// Ends  : ok with {acked: id} or {requeued|buried: id} or {unknown: id}
+workflow ack_one {
+  start: Bind
+
+  state Bind {
+    action kqm/value.Of(payload: $item) as mid
+    on success -> Keep
+  }
+
+  // `mid` is shared session state that nested workflows (store, advisory) are
+  // free to rebind; keep a private copy for the reply.
+  state Keep {
+    action kqm/value.Of(payload: $item) as settledId
+    on success -> Held
+  }
+
+  // Only a message currently in flight on THIS subscription can be settled.
+  state Held {
+    let inflightKey = "${sub.sourceKey}:inflight"
+    action kahadb/zset.ZScore(key: $inflightKey, member: $mid) as deadline
+    on success when deadline.found -> Kind
+    on success -> Unknown
+  }
+
+  state Kind {
+    action kqm/value.Of(payload: true) as branch
+    on success when json.type == "nack" -> Nack
+    on success when json.type == "poison" -> Poison
+    on success -> Ack
+  }
+
+  state Nack {
+    action kqm/value.Of(payload: "nack") as cause
+    on success -> Retry
+  }
+
+  state Poison {
+    action kqm/value.Of(payload: "poison") as cause
+    on success -> Retry
+  }
+
+  state Retry {
+    action kqm/flow.Call(target: "workflows/broker/region/nack") as settled
+    on success -> Settled
+  }
+
+  state Settled {
+    action services/common/response.Response(value: {settled: $settledId, outcome: $verdict.outcome}, statusCode: 200) as r
+    end ok
+  }
+
+  state Ack {
+    let inflightKey = "${sub.sourceKey}:inflight"
+    action kahadb/zset.ZRem(key: $inflightKey, member: $mid) as removed
+    on success -> ClearCounter
+  }
+
+  state ClearCounter {
+    let dcKey = "${sub.sourceKey}:dc:${mid}"
+    action kahadb/kv.Del(key: $dcKey) as cleared
+    on success -> Release
+  }
+
+  // A queue message belongs to exactly one consumer: ack frees the body.
+  // A topic message is shared: ack drops one reference, the last frees it.
+  state Release {
+    action kqm/value.Of(payload: true) as branch
+    on success when sub.kind == "queue" -> FreeBody
+    on success -> DropRef
+  }
+
+  state DropRef {
+    let refKey = "kqm:msg:${mid}:refs"
+    action kahadb/kv.Decr(key: $refKey) as refs
+    on success when refs.value <= 0 -> FreeBody
+    on success -> Counted
+  }
+
+  state FreeBody {
+    action kqm/flow.Call(target: "workflows/broker/store/del") as freed
+    on success -> Counted
+  }
+
+  state Counted {
+    let statKey = "kqm:stat:${sub.kind}:${sub.name}:dequeued"
+    action kahadb/kv.Incr(key: $statKey) as counted
+    on success -> Acked
+  }
+
+  state Acked {
+    action services/common/response.Response(value: {acked: $settledId}, statusCode: 200) as r
+    end ok
+  }
+
+  state Unknown {
+    action services/common/response.Response(value: {unknown: $settledId}, statusCode: 200) as r
+    end ok
+  }
+}

@@ -1,0 +1,39 @@
+module broker_tx_publish_one
+import kqm
+import services/common
+
+// Make one staged message visible. Reads : $item (message id)
+workflow publish_one {
+  start: Bind
+
+  state Bind {
+    action kqm/value.Of(payload: $item) as mid
+    on success -> Load
+  }
+
+  state Load {
+    action kqm/flow.Call(target: "workflows/broker/store/get") as fetched
+    on success when stored.found -> Route
+    on success -> Lost
+  }
+
+  state Route {
+    action kqm/value.Of(payload: $stored.msg) as msg
+    on success -> Deliver
+  }
+
+  state Deliver {
+    action kqm/flow.Call(target: "workflows/broker/region/route") as routed
+    on success -> Done
+  }
+
+  state Done {
+    action services/common/response.Response(value: {published: $item}, statusCode: 200) as r
+    end ok
+  }
+
+  state Lost {
+    action services/common/response.Response(value: {lost: $item}, statusCode: 200) as r
+    end ok
+  }
+}

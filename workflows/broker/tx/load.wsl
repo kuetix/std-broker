@@ -1,0 +1,29 @@
+module broker_tx_load
+import kahadb
+import kqm
+import services/common
+
+// Shared head of commit/rollback: the transaction must exist and belong to
+// the caller. Reads : $url.transactionId, $claims
+// Writes: $txState {ok, ...}, $staged (message ids)
+workflow load {
+  start: Owner
+
+  state Owner {
+    let ownerKey = "kqm:tx:${url.transactionId}:owner"
+    action kahadb/kv.Get(key: $ownerKey) as owner
+    on success when owner.found && owner.value == claims.username -> Staged
+    on success -> Missing
+  }
+
+  state Staged {
+    let msgsKey = "kqm:tx:${url.transactionId}:msgs"
+    action kahadb/list.LRange(key: $msgsKey, start: 0, stop: -1) as staged
+    end ok
+  }
+
+  state Missing {
+    action services/common/response.Response(value: {error: "unknown, expired or foreign transaction"}, statusCode: 404) as r
+    end fail
+  }
+}

@@ -1,0 +1,47 @@
+module broker_filter_authenticate
+import auth
+import kahadb
+import services/common
+
+// BrokerFilter: authentication (ActiveMQ's JaasAuthenticationBroker).
+//
+// Reads  : $headers.Authorization  ("Bearer <jwt>")
+// Writes : $claims  {userId = connectionId, username, email = role}
+//
+// The JWT only proves the caller once held a connection; the connection
+// record in the store (kqm:conn:<id>) proves it is still open. Every authenticated
+// call refreshes that record's TTL, so an idle connection expires by itself -
+// ActiveMQ's inactivity monitor, with no timer.
+workflow authenticate {
+  start: ResolveToken
+
+  state ResolveToken {
+    action auth/jwt.GetToken(authHeader: $headers.Authorization) as claims
+    on success -> CheckConnection
+    on fail -> Unauthorized
+  }
+
+  state CheckConnection {
+    let connKey = "kqm:conn:${claims.userId}"
+    action kahadb/kv.Exists(key: $connKey) as alive
+    on success when alive.exists -> Touch
+    on success -> Expired
+    on fail -> Expired
+  }
+
+  state Touch {
+    let connKey = "kqm:conn:${claims.userId}"
+    action kahadb/kv.Expire(key: $connKey, ttlSeconds: 300) as touched
+    end ok
+  }
+
+  state Unauthorized {
+    action services/common/response.Response(value: {error: "missing or invalid token"}, statusCode: 401) as r
+    end fail
+  }
+
+  state Expired {
+    action services/common/response.Response(value: {error: "connection closed or expired - open a new one"}, statusCode: 401) as r
+    end fail
+  }
+}

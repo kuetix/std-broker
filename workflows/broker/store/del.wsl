@@ -1,0 +1,15 @@
+module broker_store_del
+import kahadb
+import kqm
+import services/common
+
+// PersistenceAdapter.removeMessage.   Reads: $mid
+workflow del {
+  start: Remove
+
+  state Remove {
+    let storeKey = "kqm:msg:${mid}"
+    action kahadb/kv.Del(key: $storeKey) as gone
+    end ok
+  }
+}

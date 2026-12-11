@@ -1,0 +1,43 @@
+module broker_consumer_drop_transient
+import kahadb
+import kqm
+import services/common
+
+// Reads : $sid (subscription id). Drops it unless it is a durable subscription.
+workflow drop_transient {
+  start: Reset
+
+  state Reset {
+    let infoKey = "kqm:sub:${sid}:info"
+    action kahadb/kv.Get(key: $infoKey) as raw
+    on success when raw.found -> Decode
+    on success -> Gone
+  }
+
+  state Decode {
+    action kqm/json.Decode(text: $raw.value) as decoded
+    on success when decoded.valid -> Bind
+    on success -> Gone
+  }
+
+  state Bind {
+    action kqm/value.Of(payload: $decoded.value) as sub
+    on success when sub.durable == true -> Keep
+    on success -> Drop
+  }
+
+  state Drop {
+    action kqm/flow.Call(target: "workflows/broker/consumer/drop_sub") as dropped
+    on success -> Gone
+  }
+
+  state Keep {
+    action services/common/response.Response(value: {kept: $sid}, statusCode: 200) as r
+    end ok
+  }
+
+  state Gone {
+    action services/common/response.Response(value: {dropped: $sid}, statusCode: 200) as r
+    end ok
+  }
+}

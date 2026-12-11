@@ -1,0 +1,23 @@
+module broker_tx_discard_one
+import kqm
+import services/common
+
+// Drop one staged message's stored body. Reads : $item (message id)
+workflow discard_one {
+  start: Bind
+
+  state Bind {
+    action kqm/value.Of(payload: $item) as mid
+    on success -> Del
+  }
+
+  state Del {
+    action kqm/flow.Call(target: "workflows/broker/store/del") as gone
+    on success -> Done
+  }
+
+  state Done {
+    action services/common/response.Response(value: {discarded: $item}, statusCode: 200) as r
+    end ok
+  }
+}

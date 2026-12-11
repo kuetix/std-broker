@@ -1,0 +1,79 @@
+module broker_admin_dest_row
+import kahadb
+import kqm
+import services/common
+
+// One row of the destination list. Reads : $item ("queue:name" | "topic:name")
+workflow dest_row {
+  start: Split
+
+  state Split {
+    action kqm/destination.Split(ref: $item) as d
+    on success when d.kind == "queue" -> Pending
+    on success -> Subscribers
+  }
+
+  state Pending {
+    let pendingKey = "kqm:q:${d.name}:pending"
+    action kahadb/list.LLen(key: $pendingKey) as depth
+    on success -> Inflight
+  }
+
+  state Inflight {
+    let inflightKey = "kqm:q:${d.name}:inflight"
+    action kahadb/zset.ZRange(key: $inflightKey, start: 0, stop: -1) as held
+    on success -> Counters
+  }
+
+  state Counters {
+    let enqKey = "kqm:stat:queue:${d.name}:enqueued"
+    action kahadb/kv.Get(key: $enqKey) as enq
+    on success -> CountersOut
+  }
+
+  state CountersOut {
+    let deqKey = "kqm:stat:queue:${d.name}:dequeued"
+    action kahadb/kv.Get(key: $deqKey) as deq
+    on success -> DeadOut
+  }
+
+  state DeadOut {
+    let deadKey = "kqm:stat:queue:${d.name}:dead"
+    action kahadb/kv.Get(key: $deadKey) as dead
+    on success -> QueueRow
+  }
+
+  state QueueRow {
+    let heldCount = len(held)
+    let enqueuedCount = int(default(enq.value, 0))
+    let dequeuedCount = int(default(deq.value, 0))
+    let deadCount = int(default(dead.value, 0))
+    action services/common/response.Response(value: {row: {kind: "queue", name: $d.name, pending: $depth.length, inflight: $heldCount, enqueued: $enqueuedCount, dequeued: $dequeuedCount, dead: $deadCount}}, statusCode: 200) as r
+    end ok
+  }
+
+  state Subscribers {
+    let subsKey = "kqm:t:${d.name}:subs"
+    action kahadb/set.SCard(key: $subsKey) as subs
+    on success -> TopicPublished
+  }
+
+  state TopicPublished {
+    let pubKey = "kqm:stat:topic:${d.name}:enqueued"
+    action kahadb/kv.Get(key: $pubKey) as pub
+    on success -> TopicDead
+  }
+
+  state TopicDead {
+    let deadKey = "kqm:stat:topic:${d.name}:dead"
+    action kahadb/kv.Get(key: $deadKey) as tdead
+    on success -> TopicRow
+  }
+
+  state TopicRow {
+    let published = int(default(pub.value, 0))
+    let topicDead = int(default(tdead.value, 0))
+    action services/common/response.Response(value: {row: {kind: "topic", name: $d.name, subscribers: $subs.count, published: $published, dead: $topicDead}}, statusCode: 200) as r
+    end ok
+  }
+}

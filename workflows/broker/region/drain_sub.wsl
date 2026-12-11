@@ -1,0 +1,69 @@
+module broker_region_drain_sub
+import kahadb
+import kqm
+import services/common
+
+// Detach a subscription from its source.
+//   queue : in-flight messages go back to the shared pending list
+//   topic : the subscription's private copies are released (one reference each)
+// Reads : $sub
+workflow drain_sub {
+  start: Kind
+
+  state Kind {
+    action kqm/value.Of(payload: true) as branch
+    on success when sub.kind == "queue" -> QueueHeld
+    on success -> TopicPending
+  }
+
+  state QueueHeld {
+    let inflightKey = "${sub.sourceKey}:inflight"
+    action kahadb/zset.ZRange(key: $inflightKey, start: 0, stop: -1) as heldIds
+    on success -> QueueBack
+  }
+
+  state QueueBack {
+    foreach gone in <<heldIds>> {
+      action kqm/flow.Call(target: "workflows/broker/region/requeue_one") as requeued
+    }
+    end ok
+  }
+
+  state TopicPending {
+    let pendingKey = "${sub.sourceKey}:pending"
+    action kahadb/list.LRange(key: $pendingKey, start: 0, stop: -1) as pendingIds
+    on success -> TopicPendingRelease
+  }
+
+  state TopicPendingRelease {
+    foreach gone in <<pendingIds>> {
+      action kqm/flow.Call(target: "workflows/broker/region/release_ref") as released
+    }
+    on success -> TopicHeld
+  }
+
+  state TopicHeld {
+    let inflightKey = "${sub.sourceKey}:inflight"
+    action kahadb/zset.ZRange(key: $inflightKey, start: 0, stop: -1) as heldIds
+    on success -> TopicHeldRelease
+  }
+
+  state TopicHeldRelease {
+    foreach gone in <<heldIds>> {
+      action kqm/flow.Call(target: "workflows/broker/region/release_ref") as releasedHeld
+    }
+    on success -> Wipe
+  }
+
+  state Wipe {
+    let pendingKey = "${sub.sourceKey}:pending"
+    action kahadb/kv.Del(key: $pendingKey) as wipedPending
+    on success -> WipeHeld
+  }
+
+  state WipeHeld {
+    let inflightKey = "${sub.sourceKey}:inflight"
+    action kahadb/kv.Del(key: $inflightKey) as wipedHeld
+    end ok
+  }
+}

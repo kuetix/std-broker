@@ -1,0 +1,1598 @@
+{
+  "kqm/agent": {
+    "info": {
+      "go_module": "github.com/kuetix/std-broker",
+      "namespace": "kqm",
+      "class": "agent",
+      "label": "Agent Module",
+      "description": "Handles agent operations for kqm service"
+    },
+    "methods": [
+      {
+        "value": "Action",
+        "label": "Action(name string, action string) (out0 domain.FlowStepResult)",
+        "names": "Action(name, action) out0",
+        "types": "Action(string, string) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/agent.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "agent",
+          "name": "Action",
+          "receiver_type": "*agentTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "name",
+            "action"
+          ],
+          "return_names": [
+            "out0"
+          ]
+        }
+      },
+      {
+        "value": "Create",
+        "label": "Create(config map[string]interface{}) (out0 domain.FlowStepResult)",
+        "names": "Create(config) out0",
+        "types": "Create(map[string]interface{}) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/agent.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "agent",
+          "name": "Create",
+          "receiver_type": "*agentTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "map[string]interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "config"
+          ],
+          "return_names": [
+            "out0"
+          ]
+        }
+      },
+      {
+        "value": "Delete",
+        "label": "Delete(name string, purge bool) (out0 domain.FlowStepResult)",
+        "names": "Delete(name, purge) out0",
+        "types": "Delete(string, bool) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/agent.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "agent",
+          "name": "Delete",
+          "receiver_type": "*agentTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "bool"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "name",
+            "purge"
+          ],
+          "return_names": [
+            "out0"
+          ]
+        }
+      },
+      {
+        "value": "List",
+        "label": "List() (out0 domain.FlowStepResult)",
+        "names": "List() out0",
+        "types": "List() domain.FlowStepResult",
+        "description": "Function with 0 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/agent.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "agent",
+          "name": "List",
+          "receiver_type": "*agentTransitions",
+          "num_in": 0,
+          "num_out": 1,
+          "arg_types": null,
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": null,
+          "return_names": [
+            "out0"
+          ]
+        }
+      },
+      {
+        "value": "Logs",
+        "label": "Logs(name string, lines int) (out0 domain.FlowStepResult)",
+        "names": "Logs(name, lines) out0",
+        "types": "Logs(string, int) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/agent.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "agent",
+          "name": "Logs",
+          "receiver_type": "*agentTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "int"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "name",
+            "lines"
+          ],
+          "return_names": [
+            "out0"
+          ]
+        }
+      },
+      {
+        "value": "List",
+        "label": "List() (out0 domain.FlowStepResult)",
+        "names": "List() out0",
+        "types": "List() domain.FlowStepResult",
+        "description": "Function with 0 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/agent.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "agent",
+          "name": "List",
+          "receiver_type": "*agentTransitions",
+          "num_in": 0,
+          "num_out": 1,
+          "arg_types": null,
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": null,
+          "return_names": [
+            "out0"
+          ]
+        }
+      },
+      {
+        "value": "Action",
+        "label": "Action(name string, action string) (out0 domain.FlowStepResult)",
+        "names": "Action(name, action) out0",
+        "types": "Action(string, string) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/agent.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "agent",
+          "name": "Action",
+          "receiver_type": "*agentTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "name",
+            "action"
+          ],
+          "return_names": [
+            "out0"
+          ]
+        }
+      },
+      {
+        "value": "Logs",
+        "label": "Logs(name string, lines int) (out0 domain.FlowStepResult)",
+        "names": "Logs(name, lines) out0",
+        "types": "Logs(string, int) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/agent.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "agent",
+          "name": "Logs",
+          "receiver_type": "*agentTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "int"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "name",
+            "lines"
+          ],
+          "return_names": [
+            "out0"
+          ]
+        }
+      },
+      {
+        "value": "Create",
+        "label": "Create(config map[string]interface{}) (out0 domain.FlowStepResult)",
+        "names": "Create(config) out0",
+        "types": "Create(map[string]interface{}) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/agent.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "agent",
+          "name": "Create",
+          "receiver_type": "*agentTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "map[string]interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "config"
+          ],
+          "return_names": [
+            "out0"
+          ]
+        }
+      },
+      {
+        "value": "Delete",
+        "label": "Delete(name string, purge bool) (out0 domain.FlowStepResult)",
+        "names": "Delete(name, purge) out0",
+        "types": "Delete(string, bool) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/agent.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "agent",
+          "name": "Delete",
+          "receiver_type": "*agentTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "bool"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "name",
+            "purge"
+          ],
+          "return_names": [
+            "out0"
+          ]
+        }
+      }
+    ]
+  },
+  "kqm/clock": {
+    "info": {
+      "go_module": "github.com/kuetix/std-broker",
+      "namespace": "kqm",
+      "class": "clock",
+      "label": "Clock Module",
+      "description": "Handles clock operations for kqm service"
+    },
+    "methods": [
+      {
+        "value": "Now",
+        "label": "Now() (r domain.FlowStepResult)",
+        "names": "Now() r",
+        "types": "Now() domain.FlowStepResult",
+        "description": "Function with 0 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/clock.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "clock",
+          "name": "Now",
+          "receiver_type": "*clockTransitions",
+          "num_in": 0,
+          "num_out": 1,
+          "arg_types": null,
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": null,
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Plus",
+        "label": "Plus(ms int64, deltaMs int64) (r domain.FlowStepResult)",
+        "names": "Plus(ms, deltaMs) r",
+        "types": "Plus(int64, int64) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/clock.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "clock",
+          "name": "Plus",
+          "receiver_type": "*clockTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "int64",
+            "int64"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "ms",
+            "deltaMs"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Now",
+        "label": "Now() (r domain.FlowStepResult)",
+        "names": "Now() r",
+        "types": "Now() domain.FlowStepResult",
+        "description": "Function with 0 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/clock.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "clock",
+          "name": "Now",
+          "receiver_type": "*clockTransitions",
+          "num_in": 0,
+          "num_out": 1,
+          "arg_types": null,
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": null,
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Plus",
+        "label": "Plus(ms int64, deltaMs int64) (r domain.FlowStepResult)",
+        "names": "Plus(ms, deltaMs) r",
+        "types": "Plus(int64, int64) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/clock.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "clock",
+          "name": "Plus",
+          "receiver_type": "*clockTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "int64",
+            "int64"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "ms",
+            "deltaMs"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      }
+    ]
+  },
+  "kqm/config": {
+    "info": {
+      "go_module": "github.com/kuetix/std-broker",
+      "namespace": "kqm",
+      "class": "config",
+      "label": "Config Module",
+      "description": "Handles config operations for kqm service"
+    },
+    "methods": [
+      {
+        "value": "Describe",
+        "label": "Describe() (r domain.FlowStepResult)",
+        "names": "Describe() r",
+        "types": "Describe() domain.FlowStepResult",
+        "description": "Function with 0 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/config.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "config",
+          "name": "Describe",
+          "receiver_type": "*configTransitions",
+          "num_in": 0,
+          "num_out": 1,
+          "arg_types": null,
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": null,
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Describe",
+        "label": "Describe() (r domain.FlowStepResult)",
+        "names": "Describe() r",
+        "types": "Describe() domain.FlowStepResult",
+        "description": "Function with 0 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/config.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "config",
+          "name": "Describe",
+          "receiver_type": "*configTransitions",
+          "num_in": 0,
+          "num_out": 1,
+          "arg_types": null,
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": null,
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Update",
+        "label": "Update(config map[string]interface{}) (r domain.FlowStepResult)",
+        "names": "Update(config) r",
+        "types": "Update(map[string]interface{}) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/config.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "config",
+          "name": "Update",
+          "receiver_type": "*configTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "map[string]interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "config"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Update",
+        "label": "Update(config map[string]interface{}) (r domain.FlowStepResult)",
+        "names": "Update(config) r",
+        "types": "Update(map[string]interface{}) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/config.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "config",
+          "name": "Update",
+          "receiver_type": "*configTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "map[string]interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "config"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      }
+    ]
+  },
+  "kqm/destination": {
+    "info": {
+      "go_module": "github.com/kuetix/std-broker",
+      "namespace": "kqm",
+      "class": "destination",
+      "label": "Destination Module",
+      "description": "Handles destination operations for kqm service"
+    },
+    "methods": [
+      {
+        "value": "Match",
+        "label": "Match(pattern string, subject string) (r domain.FlowStepResult)",
+        "names": "Match(pattern, subject) r",
+        "types": "Match(string, string) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/destination.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "destination",
+          "name": "Match",
+          "receiver_type": "*destinationTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "pattern",
+            "subject"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Parse",
+        "label": "Parse(kind string, name string) (r domain.FlowStepResult)",
+        "names": "Parse(kind, name) r",
+        "types": "Parse(string, string) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/destination.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "destination",
+          "name": "Parse",
+          "receiver_type": "*destinationTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "kind",
+            "name"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Split",
+        "label": "Split(ref string) (r domain.FlowStepResult)",
+        "names": "Split(ref) r",
+        "types": "Split(string) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/destination.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "destination",
+          "name": "Split",
+          "receiver_type": "*destinationTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "ref"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Match",
+        "label": "Match(pattern string, subject string) (r domain.FlowStepResult)",
+        "names": "Match(pattern, subject) r",
+        "types": "Match(string, string) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/destination.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "destination",
+          "name": "Match",
+          "receiver_type": "*destinationTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "pattern",
+            "subject"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Parse",
+        "label": "Parse(kind string, name string) (r domain.FlowStepResult)",
+        "names": "Parse(kind, name) r",
+        "types": "Parse(string, string) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/destination.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "destination",
+          "name": "Parse",
+          "receiver_type": "*destinationTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "kind",
+            "name"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Split",
+        "label": "Split(ref string) (r domain.FlowStepResult)",
+        "names": "Split(ref) r",
+        "types": "Split(string) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/destination.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "destination",
+          "name": "Split",
+          "receiver_type": "*destinationTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "ref"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      }
+    ]
+  },
+  "kqm/env": {
+    "info": {
+      "go_module": "github.com/kuetix/std-broker",
+      "namespace": "kqm",
+      "class": "env",
+      "label": "Env Module",
+      "description": "Handles env operations for kqm service"
+    },
+    "methods": [
+      {
+        "value": "Configured",
+        "label": "Configured(names string) (r domain.FlowStepResult)",
+        "names": "Configured(names) r",
+        "types": "Configured(string) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/env.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "env",
+          "name": "Configured",
+          "receiver_type": "*envTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "names"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Configured",
+        "label": "Configured(names string) (r domain.FlowStepResult)",
+        "names": "Configured(names) r",
+        "types": "Configured(string) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/env.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "env",
+          "name": "Configured",
+          "receiver_type": "*envTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "names"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Secret",
+        "label": "Secret(name string, devDefault string) (r domain.FlowStepResult)",
+        "names": "Secret(name, devDefault) r",
+        "types": "Secret(string, string) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/env.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "env",
+          "name": "Secret",
+          "receiver_type": "*envTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "name",
+            "devDefault"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Secret",
+        "label": "Secret(name string, devDefault string) (r domain.FlowStepResult)",
+        "names": "Secret(name, devDefault) r",
+        "types": "Secret(string, string) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/env.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "env",
+          "name": "Secret",
+          "receiver_type": "*envTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "name",
+            "devDefault"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      }
+    ]
+  },
+  "kqm/flow": {
+    "info": {
+      "go_module": "github.com/kuetix/std-broker",
+      "namespace": "kqm",
+      "class": "flow",
+      "label": "Flow Module",
+      "description": "Handles flow operations for kqm service"
+    },
+    "methods": [
+      {
+        "value": "Call",
+        "label": "Call(p *workflow.WorkerSessionContext, target string) (r domain.FlowStepResult)",
+        "names": "Call(p, target) r",
+        "types": "Call(*workflow.WorkerSessionContext, string) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/flow.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "flow",
+          "name": "Call",
+          "receiver_type": "*flowTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "*workflow.WorkerSessionContext",
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "p",
+            "target"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Call",
+        "label": "Call(p *workflow.WorkerSessionContext, target string) (r domain.FlowStepResult)",
+        "names": "Call(p, target) r",
+        "types": "Call(*workflow.WorkerSessionContext, string) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/flow.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "flow",
+          "name": "Call",
+          "receiver_type": "*flowTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "*workflow.WorkerSessionContext",
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "p",
+            "target"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      }
+    ]
+  },
+  "kqm/ids": {
+    "info": {
+      "go_module": "github.com/kuetix/std-broker",
+      "namespace": "kqm",
+      "class": "ids",
+      "label": "Ids Module",
+      "description": "Handles ids operations for kqm service"
+    },
+    "methods": [
+      {
+        "value": "New",
+        "label": "New(prefix string) (r domain.FlowStepResult)",
+        "names": "New(prefix) r",
+        "types": "New(string) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/ids.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "ids",
+          "name": "New",
+          "receiver_type": "*idsTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "prefix"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "New",
+        "label": "New(prefix string) (r domain.FlowStepResult)",
+        "names": "New(prefix) r",
+        "types": "New(string) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/ids.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "ids",
+          "name": "New",
+          "receiver_type": "*idsTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "prefix"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      }
+    ]
+  },
+  "kqm/json": {
+    "info": {
+      "go_module": "github.com/kuetix/std-broker",
+      "namespace": "kqm",
+      "class": "json",
+      "label": "Json Module",
+      "description": "Handles json operations for kqm service"
+    },
+    "methods": [
+      {
+        "value": "Decode",
+        "label": "Decode(text string) (r domain.FlowStepResult)",
+        "names": "Decode(text) r",
+        "types": "Decode(string) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/json.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "json",
+          "name": "Decode",
+          "receiver_type": "*jsonTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "text"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Encode",
+        "label": "Encode(value interface{}) (r domain.FlowStepResult)",
+        "names": "Encode(value) r",
+        "types": "Encode(interface{}) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/json.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "json",
+          "name": "Encode",
+          "receiver_type": "*jsonTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "value"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Encode",
+        "label": "Encode(value interface{}) (r domain.FlowStepResult)",
+        "names": "Encode(value) r",
+        "types": "Encode(interface{}) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/json.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "json",
+          "name": "Encode",
+          "receiver_type": "*jsonTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "value"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Decode",
+        "label": "Decode(text string) (r domain.FlowStepResult)",
+        "names": "Decode(text) r",
+        "types": "Decode(string) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/json.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "json",
+          "name": "Decode",
+          "receiver_type": "*jsonTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "text"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      }
+    ]
+  },
+  "kqm/list": {
+    "info": {
+      "go_module": "github.com/kuetix/std-broker",
+      "namespace": "kqm",
+      "class": "list",
+      "label": "List Module",
+      "description": "Handles list operations for kqm service"
+    },
+    "methods": [
+      {
+        "value": "Pluck",
+        "label": "Pluck(items []interface{}, field string) (r domain.FlowStepResult)",
+        "names": "Pluck(items, field) r",
+        "types": "Pluck([]interface{}, string) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/list.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "list",
+          "name": "Pluck",
+          "receiver_type": "*listTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "[]interface{}",
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "items",
+            "field"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Where",
+        "label": "Where(items []interface{}, field string, equals interface{}) (r domain.FlowStepResult)",
+        "names": "Where(items, field, equals) r",
+        "types": "Where([]interface{}, string, interface{}) domain.FlowStepResult",
+        "description": "Function with 3 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/list.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "list",
+          "name": "Where",
+          "receiver_type": "*listTransitions",
+          "num_in": 3,
+          "num_out": 1,
+          "arg_types": [
+            "[]interface{}",
+            "string",
+            "interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "items",
+            "field",
+            "equals"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Reverse",
+        "label": "Reverse(items interface{}) (r domain.FlowStepResult)",
+        "names": "Reverse(items) r",
+        "types": "Reverse(interface{}) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/list.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "list",
+          "name": "Reverse",
+          "receiver_type": "*listTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "items"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Pluck",
+        "label": "Pluck(items []interface{}, field string) (r domain.FlowStepResult)",
+        "names": "Pluck(items, field) r",
+        "types": "Pluck([]interface{}, string) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/list.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "list",
+          "name": "Pluck",
+          "receiver_type": "*listTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "[]interface{}",
+            "string"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "items",
+            "field"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Reverse",
+        "label": "Reverse(items interface{}) (r domain.FlowStepResult)",
+        "names": "Reverse(items) r",
+        "types": "Reverse(interface{}) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/list.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "list",
+          "name": "Reverse",
+          "receiver_type": "*listTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "items"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Where",
+        "label": "Where(items []interface{}, field string, equals interface{}) (r domain.FlowStepResult)",
+        "names": "Where(items, field, equals) r",
+        "types": "Where([]interface{}, string, interface{}) domain.FlowStepResult",
+        "description": "Function with 3 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/list.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "list",
+          "name": "Where",
+          "receiver_type": "*listTransitions",
+          "num_in": 3,
+          "num_out": 1,
+          "arg_types": [
+            "[]interface{}",
+            "string",
+            "interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "items",
+            "field",
+            "equals"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      }
+    ]
+  },
+  "kqm/rest": {
+    "info": {
+      "go_module": "github.com/kuetix/std-broker",
+      "namespace": "kqm",
+      "class": "rest",
+      "label": "Rest Module",
+      "description": "Handles rest operations for kqm service"
+    },
+    "methods": [
+      {
+        "value": "Call",
+        "label": "Call(config map[string]interface{}) (r domain.FlowStepResult)",
+        "names": "Call(config) r",
+        "types": "Call(map[string]interface{}) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/rest.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "rest",
+          "name": "Call",
+          "receiver_type": "*restTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "map[string]interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "config"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Call",
+        "label": "Call(config map[string]interface{}) (r domain.FlowStepResult)",
+        "names": "Call(config) r",
+        "types": "Call(map[string]interface{}) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/rest.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "rest",
+          "name": "Call",
+          "receiver_type": "*restTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "map[string]interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "config"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      }
+    ]
+  },
+  "kqm/scheduler": {
+    "info": {
+      "go_module": "github.com/kuetix/std-broker",
+      "namespace": "kqm",
+      "class": "scheduler",
+      "label": "Scheduler Module",
+      "description": "Handles scheduler operations for kqm service"
+    },
+    "methods": [
+      {
+        "value": "Every",
+        "label": "Every(workflowPath string, seconds int) (r domain.FlowStepResult)",
+        "names": "Every(workflowPath, seconds) r",
+        "types": "Every(string, int) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/scheduler.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "scheduler",
+          "name": "Every",
+          "receiver_type": "*schedulerTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "int"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "workflowPath",
+            "seconds"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Every",
+        "label": "Every(workflowPath string, seconds int) (r domain.FlowStepResult)",
+        "names": "Every(workflowPath, seconds) r",
+        "types": "Every(string, int) domain.FlowStepResult",
+        "description": "Function with 2 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/scheduler.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "scheduler",
+          "name": "Every",
+          "receiver_type": "*schedulerTransitions",
+          "num_in": 2,
+          "num_out": 1,
+          "arg_types": [
+            "string",
+            "int"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "workflowPath",
+            "seconds"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      }
+    ]
+  },
+  "kqm/value": {
+    "info": {
+      "go_module": "github.com/kuetix/std-broker",
+      "namespace": "kqm",
+      "class": "value",
+      "label": "Value Module",
+      "description": "Handles value operations for kqm service"
+    },
+    "methods": [
+      {
+        "value": "Of",
+        "label": "Of(payload interface{}) (r domain.FlowStepResult)",
+        "names": "Of(payload) r",
+        "types": "Of(interface{}) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/value.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "value",
+          "name": "Of",
+          "receiver_type": "*valueTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "payload"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Of",
+        "label": "Of(payload interface{}) (r domain.FlowStepResult)",
+        "names": "Of(payload) r",
+        "types": "Of(interface{}) domain.FlowStepResult",
+        "description": "Function with 1 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/value.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "value",
+          "name": "Of",
+          "receiver_type": "*valueTransitions",
+          "num_in": 1,
+          "num_out": 1,
+          "arg_types": [
+            "interface{}"
+          ],
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": [
+            "payload"
+          ],
+          "return_names": [
+            "r"
+          ]
+        }
+      }
+    ]
+  }
+}

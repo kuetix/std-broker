@@ -1,0 +1,52 @@
+module broker_consumer_load_sub
+import kahadb
+import kqm
+import services/common
+
+// Loads a subscription record and checks the caller may use it.
+// Reads  : $url.subscriptionId, $claims
+// Writes : $sub  (the subscription record)
+// Ends   : ok, or fail 404 (unknown) / 403 (someone else's)
+workflow load_sub {
+  start: Exists
+
+  state Exists {
+    let infoKey = "kqm:sub:${url.subscriptionId}:info"
+    action kahadb/kv.Exists(key: $infoKey) as there
+    on success when there.exists -> Read
+    on success -> Unknown
+  }
+
+  state Read {
+    let infoKey = "kqm:sub:${url.subscriptionId}:info"
+    action kahadb/kv.Get(key: $infoKey) as raw
+    on success -> Decode
+  }
+
+  state Decode {
+    action kqm/json.Decode(text: $raw.value) as decoded
+    on success when decoded.valid -> Bind
+    on success -> Unknown
+  }
+
+  state Bind {
+    action kqm/value.Of(payload: $decoded.value) as sub
+    on success when sub.owner == claims.username || claims.email == "admin" -> Allowed
+    on success -> Forbidden
+  }
+
+  state Allowed {
+    action services/common/response.Response(value: {found: true}, statusCode: 200) as r
+    end ok
+  }
+
+  state Unknown {
+    action services/common/response.Response(value: {error: "unknown subscription"}, statusCode: 404) as r
+    end fail
+  }
+
+  state Forbidden {
+    action services/common/response.Response(value: {error: "subscription belongs to another user"}, statusCode: 403) as r
+    end fail
+  }
+}

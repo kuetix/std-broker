@@ -1,0 +1,50 @@
+module broker_consumer_drop_sub
+import kahadb
+import kqm
+import services/common
+
+// Remove a subscription entirely (ActiveMQ's RemoveSubscriptionInfo).
+// Reads : $sub
+workflow drop_sub {
+  start: Drain
+
+  state Drain {
+    action kqm/flow.Call(target: "workflows/broker/region/drain_sub") as drained
+    on success -> Deregister
+  }
+
+  state Deregister {
+    action kqm/value.Of(payload: true) as branch
+    on success when sub.kind == "queue" -> Forget
+    on success when sub.wildcard -> DeregisterPattern
+    on success -> DeregisterExact
+  }
+
+  state DeregisterExact {
+    let subsKey = "kqm:t:${sub.name}:subs"
+    action kahadb/set.SRem(key: $subsKey, member: $sub.id) as unregistered
+    on success -> Forget
+  }
+
+  state DeregisterPattern {
+    action kahadb/set.SRem(key: "kqm:t:patterns", member: $sub.id) as unregistered
+    on success -> Forget
+  }
+
+  state Forget {
+    let infoKey = "kqm:sub:${sub.id}:info"
+    action kahadb/kv.Del(key: $infoKey) as forgot
+    on success -> Detach
+  }
+
+  state Detach {
+    let connSubs = "kqm:conn:${sub.connectionId}:subs"
+    action kahadb/set.SRem(key: $connSubs, member: $sub.id) as detached
+    on success -> Unindex
+  }
+
+  state Unindex {
+    action kahadb/set.SRem(key: "kqm:subs", member: $sub.id) as unindexed
+    end ok
+  }
+}

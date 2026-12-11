@@ -1,0 +1,50 @@
+module broker_admin_message_row
+import kahadb
+import kqm
+import services/common
+
+// One message for the console's Messages page, without consuming it.
+// Reads : $item (message id), $src.base (queue or subscription key)
+// Ends  : ok with {row: {message, deliveries, cause}}. When the body is gone (acked
+//         since the id list was read, or a non-persistent message that did not survive
+//         a restart: its id is still in the journalled list) the row is a placeholder
+//         with gone=true, so a page never comes back shorter than the list it is cut from.
+workflow message_row {
+  start: Bind
+
+  state Bind {
+    action kqm/value.Of(payload: $item) as mid
+    on success -> Load
+  }
+
+  state Load {
+    action kqm/flow.Call(target: "workflows/broker/store/get") as fetched
+    on success when stored.found -> Deliveries
+    on success -> Gone
+  }
+
+  state Deliveries {
+    let dcKey = "${src.base}:dc:${item}"
+    action kahadb/kv.Get(key: $dcKey) as dc
+    on success -> Cause
+  }
+
+  // Why a dead-lettered message was buried (expired, poison, redeliveries ...).
+  state Cause {
+    let causeKey = "kqm:dlq:${item}:cause"
+    action kahadb/kv.Get(key: $causeKey) as why
+    on success -> Row
+  }
+
+  state Row {
+    let tries = int(default(dc.value, 0))
+    let reason = default(why.value, "")
+    action services/common/response.Response(value: {row: {message: $stored.msg, deliveries: $tries, cause: $reason}}, statusCode: 200) as r
+    end ok
+  }
+
+  state Gone {
+    action services/common/response.Response(value: {row: {message: {id: $item, gone: true}, deliveries: 0, cause: ""}}, statusCode: 200) as r
+    end ok
+  }
+}

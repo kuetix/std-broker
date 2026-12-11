@@ -1,0 +1,50 @@
+module broker_admin_sub_row
+import kahadb
+import kqm
+import services/common
+
+// One subscription (consumer). Reads : $item (subscription id)
+// Ends   : ok with {row: {...}} or {row: ""} when it is gone.
+workflow sub_row {
+  start: Load
+
+  state Load {
+    let infoKey = "kqm:sub:${item}:info"
+    action kahadb/kv.Get(key: $infoKey) as raw
+    on success when raw.found -> Decode
+    on success -> Gone
+  }
+
+  state Decode {
+    action kqm/json.Decode(text: $raw.value) as decoded
+    on success when decoded.valid -> Bind
+    on success -> Gone
+  }
+
+  state Bind {
+    action kqm/value.Of(payload: $decoded.value) as s
+    on success -> Pending
+  }
+
+  state Pending {
+    let pendingKey = "${s.sourceKey}:pending"
+    action kahadb/list.LLen(key: $pendingKey) as depth
+    on success -> Inflight
+  }
+
+  state Inflight {
+    let inflightKey = "${s.sourceKey}:inflight"
+    action kahadb/zset.ZCard(key: $inflightKey) as held
+    on success -> Row
+  }
+
+  state Row {
+    action services/common/response.Response(value: {row: {id: $s.id, kind: $s.kind, name: $s.name, owner: $s.owner, connectionId: $s.connectionId, durable: $s.durable, wildcard: $s.wildcard, prefetch: $s.prefetch, ackTimeoutSec: $s.ackTimeoutSec, pending: $depth.length, inflight: $held.count}}, statusCode: 200) as r
+    end ok
+  }
+
+  state Gone {
+    action services/common/response.Response(value: {row: ""}, statusCode: 200) as r
+    end ok
+  }
+}

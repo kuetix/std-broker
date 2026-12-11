@@ -1,0 +1,33 @@
+module broker_journal_append
+import fs
+import kqm
+import services/common
+
+// Write-ahead journal: one JSON line per broker event, one file per day
+// (data/journal/YYYY-MM-DD.log). The Journal half of ActiveMQ's journaled
+// persistence adapter; the message bodies themselves live in the jsondb store.
+// Reads : $entry
+workflow append {
+  start: Clock
+
+  state Clock {
+    action kqm/clock.Now() as jnow
+    on success -> Encode
+  }
+
+  state Encode {
+    action kqm/json.Encode(value: $entry) as line
+    on success -> EnsureDir
+  }
+
+  state EnsureDir {
+    action fs/dir.Create(path: "data/journal", mode: "0755") as dir
+    on success -> Append
+  }
+
+  state Append {
+    let journalPath = "data/journal/${jnow.day}.log"
+    action fs/stream.AppendLine(path: $journalPath, text: $line.text) as written
+    end ok
+  }
+}

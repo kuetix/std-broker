@@ -1,0 +1,41 @@
+module broker_region_reclaim_one
+import kahadb
+import kqm
+import services/common
+
+// Reads : $held (a message id in flight), $sub, $tick
+workflow reclaim_one {
+  start: Bind
+
+  state Bind {
+    action kqm/value.Of(payload: $held) as mid
+    on success -> Deadline
+  }
+
+  state Deadline {
+    let inflightKey = "${sub.sourceKey}:inflight"
+    action kahadb/zset.ZScore(key: $inflightKey, member: $mid) as due
+    on success when due.score <= tick.ms -> Timeout
+    on success -> Fresh
+  }
+
+  state Timeout {
+    action kqm/value.Of(payload: "timeout") as cause
+    on success -> Settle
+  }
+
+  state Settle {
+    action kqm/flow.Call(target: "workflows/broker/region/nack") as settled
+    on success -> Reclaimed
+  }
+
+  state Reclaimed {
+    action services/common/response.Response(value: {reclaimed: $mid}, statusCode: 200) as r
+    end ok
+  }
+
+  state Fresh {
+    action services/common/response.Response(value: {reclaimed: null}, statusCode: 200) as r
+    end ok
+  }
+}

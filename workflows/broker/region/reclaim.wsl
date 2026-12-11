@@ -1,0 +1,33 @@
+module broker_region_reclaim
+import kahadb
+import kqm
+import services/common
+
+// Redeliver everything on one source whose ack deadline has passed.
+// Reads : $sub
+workflow reclaim {
+  start: Clock
+
+  state Clock {
+    action kqm/clock.Now() as tick
+    on success -> Held
+  }
+
+  state Held {
+    let inflightKey = "${sub.sourceKey}:inflight"
+    action kahadb/zset.ZRange(key: $inflightKey, start: 0, stop: -1) as heldIds
+    on success -> Each
+  }
+
+  state Each {
+    foreach held in <<heldIds>> {
+      action kqm/flow.Call(target: "workflows/broker/region/reclaim_one") as checked
+    }
+    on success -> Done
+  }
+
+  state Done {
+    action services/common/response.Response(value: {checked: true}, statusCode: 200) as r
+    end ok
+  }
+}

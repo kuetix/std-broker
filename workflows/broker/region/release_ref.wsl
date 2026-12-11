@@ -1,0 +1,32 @@
+module broker_region_release_ref
+import kahadb
+import kqm
+import services/common
+
+// Drop one subscription's reference to a shared topic message; free the
+// stored body when it was the last. Reads : $gone (message id)
+workflow release_ref {
+  start: Bind
+
+  state Bind {
+    action kqm/value.Of(payload: $gone) as mid
+    on success -> Decr
+  }
+
+  state Decr {
+    let refKey = "kqm:msg:${mid}:refs"
+    action kahadb/kv.Decr(key: $refKey) as refs
+    on success when refs.value <= 0 -> Free
+    on success -> Kept
+  }
+
+  state Free {
+    action kqm/flow.Call(target: "workflows/broker/store/del") as freed
+    end ok
+  }
+
+  state Kept {
+    action services/common/response.Response(value: {kept: $mid}, statusCode: 200) as r
+    end ok
+  }
+}

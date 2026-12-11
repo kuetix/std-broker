@@ -1,0 +1,17 @@
+{
+  "name": "kuetix/broker",
+  "type": "package",
+  "description": "Kuetix package: an ActiveMQ-Classic-style message broker (queues, topics, durable subscriptions, transactions, dead-lettering, redelivery, admin REST API) written as WSL workflows over a few tiny Go leaves, on std-kahadb storage",
+  "version": "0.1.0",
+  "engine": "v1.2.0",
+  "publisher": "",
+  "keywords": [
+    "kuetix",
+    "kuetix/broker",
+    "broker",
+    "queue",
+    "topic",
+    "activemq",
+    "package"
+  ]
+}

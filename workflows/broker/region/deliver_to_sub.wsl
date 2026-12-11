@@ -1,0 +1,21 @@
+module broker_region_deliver_to_sub
+import kahadb
+import kqm
+import services/common
+
+// Queue one message on one subscription's private pending list.
+// Reads : $s (subscription id), $msg
+workflow deliver_to_sub {
+  start: Push
+
+  state Push {
+    let pending = "kqm:sub:${s}:pending"
+    action kahadb/list.LPush(key: $pending, value: $msg.id) as pushed
+    on success -> Taken
+  }
+
+  state Taken {
+    action services/common/response.Response(value: {taken: $s}, statusCode: 200) as r
+    end ok
+  }
+}

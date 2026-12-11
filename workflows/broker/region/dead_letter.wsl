@@ -1,0 +1,62 @@
+module broker_region_dead_letter
+import kahadb
+import kqm
+import services/common
+
+// Individual dead-letter queue strategy: move a message to ActiveMQ.DLQ.
+// Reads : $mid, $sub, $cause
+workflow dead_letter {
+  start: Leave
+
+  state Leave {
+    let inflightKey = "${sub.sourceKey}:inflight"
+    action kahadb/zset.ZRem(key: $inflightKey, member: $mid) as left
+    on success -> Park
+  }
+
+  state Park {
+    action kahadb/list.LPush(key: "kqm:q:ActiveMQ.DLQ:pending", value: $mid) as parked
+    on success -> CountDead
+  }
+
+  // Per-origin lifetime counter, shown as "Dead" in the console.
+  state CountDead {
+    let deadKey = "kqm:stat:${sub.kind}:${sub.name}:dead"
+    action kahadb/kv.Incr(key: $deadKey) as deadCount
+    on success -> Announce
+  }
+
+  state Announce {
+    action kahadb/set.SAdd(key: "kqm:destinations", member: "queue:ActiveMQ.DLQ") as announced
+    on success -> Why
+  }
+
+  state Why {
+    let causeKey = "kqm:dlq:${mid}:cause"
+    action kahadb/kv.Set(key: $causeKey, value: $cause, ttlSeconds: 0) as noted
+    on success -> Forget
+  }
+
+  state Forget {
+    let dcKey = "${sub.sourceKey}:dc:${mid}"
+    action kahadb/kv.Del(key: $dcKey) as cleared
+    on success -> Advise
+  }
+
+  state Advise {
+    let advTopic = "ActiveMQ.Advisory.MessageDLQd.${sub.kind}.${sub.name}"
+    action kqm/value.Of(payload: {topic: $advTopic, event: "message-dead-lettered", subject: $mid, destination: {kind: $sub.kind, name: $sub.name}, cause: $cause}) as adv
+    on success -> AdviseRun
+  }
+
+  state AdviseRun {
+    action kqm/flow.Call(target: "workflows/broker/advisory/publish") as advised
+    on success -> Done
+    on fail -> Done
+  }
+
+  state Done {
+    action services/common/response.Response(value: {deadLettered: $mid, cause: $cause}, statusCode: 200) as r
+    end ok
+  }
+}

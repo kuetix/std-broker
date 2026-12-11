@@ -1,0 +1,43 @@
+module broker_maintenance_sweep_sub
+import kahadb
+import kqm
+import services/common
+
+// Reads : $item (subscription id). Reclaims its overdue in-flight messages.
+workflow sweep_sub {
+  start: Load
+
+  state Load {
+    let infoKey = "kqm:sub:${item}:info"
+    action kahadb/kv.Get(key: $infoKey) as raw
+    on success when raw.found -> Decode
+    on success -> Orphan
+  }
+
+  state Decode {
+    action kqm/json.Decode(text: $raw.value) as decoded
+    on success when decoded.valid -> Bind
+    on success -> Orphan
+  }
+
+  state Bind {
+    action kqm/value.Of(payload: $decoded.value) as sub
+    on success -> Reclaim
+  }
+
+  state Reclaim {
+    action kqm/flow.Call(target: "workflows/broker/region/reclaim") as reclaimed
+    on success -> Done
+  }
+
+  // Index entry whose record is gone (e.g. flushed): forget it.
+  state Orphan {
+    action kahadb/set.SRem(key: "kqm:subs", member: $item) as forgotten
+    on success -> Done
+  }
+
+  state Done {
+    action services/common/response.Response(value: {swept: $item}, statusCode: 200) as r
+    end ok
+  }
+}

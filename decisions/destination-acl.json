@@ -1,0 +1,16 @@
+{
+  "name": "destination-acl",
+  "policy": "priority",
+  "defaultOutcome": "deny",
+  "inputs": {
+    "role": { "type": "string", "required": true },
+    "op":   { "type": "string", "required": true },
+    "kind": { "type": "string", "required": true },
+    "name": { "type": "string", "required": true }
+  },
+  "rules": [
+    { "id": "advisory-is-broker-only", "priority": 100, "then": "deny" },
+    { "id": "admin-everything",        "priority": 90,  "then": "allow" },
+    { "id": "user-send-receive",       "priority": 10,  "then": "allow" }
+  ]
+}

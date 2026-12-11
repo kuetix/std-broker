@@ -1,0 +1,29 @@
+module broker_admin_peek_one
+import kqm
+import services/common
+
+// Reads : $item (message id).  Ends: {peek: <message>} without consuming it.
+workflow peek_one {
+  start: Bind
+
+  state Bind {
+    action kqm/value.Of(payload: $item) as mid
+    on success -> Load
+  }
+
+  state Load {
+    action kqm/flow.Call(target: "workflows/broker/store/get") as fetched
+    on success when stored.found -> Found
+    on success -> Gone
+  }
+
+  state Found {
+    action services/common/response.Response(value: {peek: $stored.msg}, statusCode: 200) as r
+    end ok
+  }
+
+  state Gone {
+    action services/common/response.Response(value: {peek: ""}, statusCode: 200) as r
+    end ok
+  }
+}

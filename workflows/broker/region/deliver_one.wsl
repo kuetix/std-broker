@@ -1,0 +1,76 @@
+module broker_region_deliver_one
+import kahadb
+import kqm
+import services/common
+
+// Hand ONE message from the source's pending list to the caller.
+// Reads  : $sub
+// Ends   : ok with {message: {...}} or {message: ""} (empty / expired / gone)
+workflow deliver_one {
+  start: Reset
+
+  // RPop answers found=false on an empty list instead of failing the workflow.
+  state Reset {
+    let pendingKey = "${sub.sourceKey}:pending"
+    action kahadb/list.RPop(key: $pendingKey) as popped
+    on success when popped.found -> Bind
+    on success -> Empty
+  }
+
+  state Bind {
+    action kqm/value.Of(payload: $popped.value) as mid
+    on success -> Load
+  }
+
+  state Load {
+    action kqm/flow.Call(target: "workflows/broker/store/get") as loaded
+    on success when stored.found -> Clock
+    on success -> Empty
+  }
+
+  state Clock {
+    action kqm/clock.Now() as tick
+    on success -> Expiry
+  }
+
+  state Expiry {
+    action kqm/value.Of(payload: true) as branch
+    on success when stored.msg.expiresAt > 0 && stored.msg.expiresAt <= tick.ms -> Expire
+    on success -> Park
+  }
+
+  state Expire {
+    action kqm/value.Of(payload: "expired") as cause
+    on success -> ExpireRun
+  }
+
+  state ExpireRun {
+    action kqm/flow.Call(target: "workflows/broker/region/dead_letter") as buried
+    on success -> Empty
+  }
+
+  // In-flight: member = message id, score = ack deadline (unix ms).
+  state Park {
+    let deadline = tick.ms + sub.ackTimeoutSec * 1000
+    let inflightKey = "${sub.sourceKey}:inflight"
+    action kahadb/zset.ZAdd(key: $inflightKey, member: $mid, score: $deadline|float) as parked
+    on success -> Count
+  }
+
+  state Count {
+    let dcKey = "${sub.sourceKey}:dc:${mid}"
+    action kahadb/kv.Incr(key: $dcKey) as deliveries
+    on success -> Handout
+  }
+
+  state Handout {
+    let again = deliveries.value > 1
+    action services/common/response.Response(value: {message: {id: $mid, destination: {kind: $sub.kind, name: $stored.msg.dest}, body: $stored.msg.body, properties: $stored.msg.properties, priority: $stored.msg.priority, persistent: $stored.msg.persistent, timestamp: $stored.msg.createdAt, producer: $stored.msg.producer, correlationId: $stored.msg.correlationId, replyTo: $stored.msg.replyTo, deliveryCount: $deliveries.value, redelivered: $again}}, statusCode: 200) as r
+    end ok
+  }
+
+  state Empty {
+    action services/common/response.Response(value: {message: ""}, statusCode: 200) as r
+    end ok
+  }
+}

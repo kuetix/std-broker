@@ -1,0 +1,38 @@
+module broker_store_put
+import kahadb
+import kqm
+import services/common
+
+// PersistenceAdapter.addMessage.
+// Reads : $msg  {id, kind, dest, body, properties, persistent, priority, createdAt, expiresAt, producer, ...}
+//
+// Messages live in the KahaDB-style journal (std-kahadb) under kqm:msg:<id>.
+//   persistent     (id "P-...") -> journalled: survives a crash or restart
+//   non-persistent (id "N-...") -> memory only, 24h TTL: gone after a restart,
+//                                  exactly like ActiveMQ's non-persistent messages
+workflow put {
+  start: Encode
+
+  state Encode {
+    action kqm/json.Encode(value: $msg) as encoded
+    on success -> Pick
+  }
+
+  state Pick {
+    action kqm/value.Of(payload: true) as branch
+    on success when startsWith(msg.id, "P-") -> Durable
+    on success -> Volatile
+  }
+
+  state Durable {
+    let storeKey = "kqm:msg:${msg.id}"
+    action kahadb/kv.Set(key: $storeKey, value: $encoded.text, ttlSeconds: 0) as stored
+    end ok
+  }
+
+  state Volatile {
+    let storeKey = "kqm:msg:${msg.id}"
+    action kahadb/kv.SetVolatile(key: $storeKey, value: $encoded.text, ttlSeconds: 86400) as stored
+    end ok
+  }
+}

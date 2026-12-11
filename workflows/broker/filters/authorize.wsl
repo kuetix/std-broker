@@ -1,0 +1,90 @@
+module broker_filter_authorize
+import decision
+import services/common
+
+// BrokerFilter: authorization (ActiveMQ's AuthorizationBroker), as a
+// std-decision ruleset. The rule conditions are the states below; the ruleset
+// metadata (priorities, outcomes, default-deny) is decisions/destination-acl.json.
+// To change who may do what, edit those two files; no Go.
+//
+// Reads : $authz {role, op, kind, name}      op: send | receive | admin
+// Ends  : ok on allow, fail 403 on deny
+workflow authorize {
+  start: Prepare
+
+  state Prepare {
+    action decision/facts.Prepare(ruleset: "destination-acl", facts: $authz) as f
+    on success -> AdvisoryWrite
+    on fail -> Denied
+  }
+
+  // Nobody publishes to ActiveMQ.Advisory.* - the broker does.
+  state AdvisoryWrite {
+    action decision/cond.Text(value: $f.facts.name, op: "prefix", other: "ActiveMQ.Advisory.") as isAdvisory
+    on success -> AdvisoryWriteOp
+    on fail -> AdvisoryWriteSkip
+  }
+  state AdvisoryWriteOp {
+    action decision/cond.Text(value: $f.facts.op, op: "eq", other: "send") as isSend
+    on success -> AdvisoryWriteFire
+    on fail -> AdvisoryWriteSkip
+  }
+  state AdvisoryWriteFire {
+    action decision/rule.Fire(id: "advisory-is-broker-only", outcome: "", reason: "advisory topics are written by the broker only") as verdict
+    on success -> AdminAll
+  }
+  state AdvisoryWriteSkip {
+    action decision/rule.Skip(id: "advisory-is-broker-only") as verdict
+    on success -> AdminAll
+  }
+
+  state AdminAll {
+    action decision/cond.Text(value: $f.facts.role, op: "eq", other: "admin") as isAdmin
+    on success -> AdminFire
+    on fail -> AdminSkip
+  }
+  state AdminFire {
+    action decision/rule.Fire(id: "admin-everything", outcome: "", reason: "admin role") as verdict
+    on success -> UserOps
+  }
+  state AdminSkip {
+    action decision/rule.Skip(id: "admin-everything") as verdict
+    on success -> UserOps
+  }
+
+  state UserOps {
+    action decision/cond.Text(value: $f.facts.role, op: "eq", other: "user") as isUser
+    on success -> UserOpsSend
+    on fail -> UserSkip
+  }
+  state UserOpsSend {
+    action decision/cond.In(value: $f.facts.op, set: ["send", "receive"], negate: false) as isDataOp
+    on success -> UserFire
+    on fail -> UserSkip
+  }
+  state UserFire {
+    action decision/rule.Fire(id: "user-send-receive", outcome: "", reason: "user may send and receive") as verdict
+    on success -> Decide
+  }
+  state UserSkip {
+    action decision/rule.Skip(id: "user-send-receive") as verdict
+    on success -> Decide
+  }
+
+  state Decide {
+    action decision/engine.Decide(ruleset: "destination-acl") as decision
+    on success when decision.outcome == "allow" -> Allowed
+    on success -> Denied
+    on fail -> Denied
+  }
+
+  state Allowed {
+    action services/common/response.Response(value: {allowed: true}, statusCode: 200) as r
+    end ok
+  }
+
+  state Denied {
+    action services/common/response.Response(value: {error: "not authorized for this operation on this destination"}, statusCode: 403) as r
+    end fail
+  }
+}

@@ -1,0 +1,22 @@
+module broker_region_requeue_one
+import kahadb
+import kqm
+import services/common
+
+// Put one in-flight message back at the head of consumption.
+// Reads : $gone (message id), $sub
+workflow requeue_one {
+  start: Leave
+
+  state Leave {
+    let inflightKey = "${sub.sourceKey}:inflight"
+    action kahadb/zset.ZRem(key: $inflightKey, member: $gone) as left
+    on success -> Back
+  }
+
+  state Back {
+    let pendingKey = "${sub.sourceKey}:pending"
+    action kahadb/list.RPush(key: $pendingKey, value: $gone) as back
+    end ok
+  }
+}

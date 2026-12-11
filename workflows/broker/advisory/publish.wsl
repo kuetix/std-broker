@@ -1,0 +1,46 @@
+module broker_advisory_publish
+import kqm
+import services/common
+
+// Advisory messages: the broker publishes its own events (connections,
+// consumers, dead-lettered messages) as ordinary non-persistent topic
+// messages on ActiveMQ.Advisory.<Event>.<kind>.<destination>, so any client
+// can watch the broker by subscribing - no separate API.
+// Reads : $adv {topic, event, subject, destination?, by?, cause?}
+//
+// Nobody else may publish there (see filters/authorize); the broker calls
+// the region directly. Topic messages without subscribers are dropped, so an
+// unwatched broker pays almost nothing.
+workflow publish {
+  start: Id
+
+  state Id {
+    action kqm/ids.New(prefix: "N") as advId
+    on success -> Clock
+  }
+
+  state Clock {
+    action kqm/clock.Now() as advNow
+    on success -> Build
+  }
+
+  state Build {
+    action kqm/value.Of(payload: {id: $advId.id, kind: "topic", dest: $adv.topic, body: $adv, properties: {advisory: true}, persistent: false, priority: 4, createdAt: $advNow.ms, createdIso: $advNow.iso, expiresAt: 0, producer: "broker"}) as msg
+    on success -> Store
+  }
+
+  state Store {
+    action kqm/flow.Call(target: "workflows/broker/store/put") as stored
+    on success -> Route
+  }
+
+  state Route {
+    action kqm/flow.Call(target: "workflows/broker/region/route") as routed
+    on success -> Done
+  }
+
+  state Done {
+    action services/common/response.Response(value: {advised: $adv.event}, statusCode: 200) as r
+    end ok
+  }
+}

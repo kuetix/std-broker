@@ -1,0 +1,29 @@
+module broker_consumer_close_subs
+import kahadb
+import kqm
+import services/common
+
+// A connection closing (or expiring) takes its NON-durable subscriptions
+// with it; durable topic subscriptions stay and keep collecting messages.
+// Reads : $cid (connection id)
+workflow close_subs {
+  start: List
+
+  state List {
+    let connSubs = "kqm:conn:${cid}:subs"
+    action kahadb/set.SMembers(key: $connSubs) as subIds
+    on success -> Each
+  }
+
+  state Each {
+    foreach sid in <<subIds>> {
+      action kqm/flow.Call(target: "workflows/broker/consumer/drop_transient") as handled
+    }
+    on success -> Done
+  }
+
+  state Done {
+    action services/common/response.Response(value: {closed: true}, statusCode: 200) as r
+    end ok
+  }
+}

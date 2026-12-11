@@ -1,0 +1,42 @@
+module broker_filter_admin
+import kqm
+import services/common
+
+// Guard for every /api/admin/* workflow: a valid session and the admin role
+// (std-decision ruleset). Fails closed.
+// Ends: ok, or fail with the status/body to send back.
+workflow admin {
+  start: Authenticate
+
+  state Authenticate {
+    action kqm/flow.Call(target: "workflows/broker/filters/authenticate") as auth
+    on success when auth.ok -> Authz
+    on success -> RejectAuth
+  }
+
+  state Authz {
+    action kqm/value.Of(payload: {role: $claims.email, op: "admin", kind: "queue", name: "*"}) as authz
+    on success -> AuthzRun
+  }
+
+  state AuthzRun {
+    action kqm/flow.Call(target: "workflows/broker/filters/authorize") as allowed
+    on success when allowed.ok -> Pass
+    on success -> RejectAuthz
+  }
+
+  state Pass {
+    action services/common/response.Response(value: {admin: $claims.username}, statusCode: 200) as r
+    end ok
+  }
+
+  state RejectAuth {
+    action services/common/response.Response(value: $auth.body, statusCode: $auth.statusCode) as r
+    end fail
+  }
+
+  state RejectAuthz {
+    action services/common/response.Response(value: $allowed.body, statusCode: $allowed.statusCode) as r
+    end fail
+  }
+}

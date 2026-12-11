@@ -1,0 +1,16 @@
+{
+  "name": "redelivery-policy",
+  "policy": "priority",
+  "defaultOutcome": "redeliver",
+  "inputs": {
+    "deliveries":      { "type": "number", "required": true },
+    "maxRedeliveries": { "type": "number", "required": true },
+    "reason":          { "type": "string", "required": true },
+    "expired":         { "type": "boolean", "default": false }
+  },
+  "rules": [
+    { "id": "expired",    "priority": 100, "then": "dead-letter" },
+    { "id": "poison",     "priority": 90,  "then": "dead-letter" },
+    { "id": "exhausted",  "priority": 80,  "then": "dead-letter" }
+  ]
+}

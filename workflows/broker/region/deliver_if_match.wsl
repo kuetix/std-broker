@@ -1,0 +1,45 @@
+module broker_region_deliver_if_match
+import kahadb
+import kqm
+import services/common
+
+// Wildcard subscriptions ("news.*", "news.>"): deliver only when the
+// subscription's pattern matches the published topic name.
+// Reads : $s (subscription id), $msg
+workflow deliver_if_match {
+  start: LoadSub
+
+  state LoadSub {
+    let infoKey = "kqm:sub:${s}:info"
+    action kahadb/kv.Get(key: $infoKey) as raw
+    on success when raw.found -> Decode
+    on success -> NotTaken
+  }
+
+  state Decode {
+    action kqm/json.Decode(text: $raw.value) as info
+    on success when info.valid -> Match
+    on success -> NotTaken
+  }
+
+  state Match {
+    action kqm/destination.Match(pattern: $info.value.name, subject: $msg.dest) as m
+    on success when m.matched -> Deliver
+    on success -> NotTaken
+  }
+
+  state Deliver {
+    action kqm/flow.Call(target: "workflows/broker/region/deliver_to_sub") as inner
+    on success -> Taken
+  }
+
+  state Taken {
+    action services/common/response.Response(value: {taken: $s}, statusCode: 200) as r
+    end ok
+  }
+
+  state NotTaken {
+    action services/common/response.Response(value: {taken: ""}, statusCode: 200) as r
+    end ok
+  }
+}

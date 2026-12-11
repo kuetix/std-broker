@@ -1,0 +1,34 @@
+module broker_store_get
+import kahadb
+import kqm
+import services/common
+
+// PersistenceAdapter.getMessage.
+// Reads  : $mid
+// Writes : $stored  {found: bool, msg: {...}}   (never a step error)
+workflow get {
+  start: Read
+
+  state Read {
+    let storeKey = "kqm:msg:${mid}"
+    action kahadb/kv.Get(key: $storeKey) as raw
+    on success when raw.found -> Decode
+    on success -> Missing
+  }
+
+  state Decode {
+    action kqm/json.Decode(text: $raw.value) as decoded
+    on success when decoded.valid -> Found
+    on success -> Missing
+  }
+
+  state Found {
+    action kqm/value.Of(payload: {found: true, msg: $decoded.value}) as stored
+    end ok
+  }
+
+  state Missing {
+    action kqm/value.Of(payload: {found: false, msg: null}) as stored
+    end ok
+  }
+}

@@ -25,6 +25,7 @@ func init() {
 		di.ToResolve(defines.TransitionPrefix+"kqm"+"/"+"ids", func() interface{} { return workflow.ServiceTransitionMapping{ ServiceName: name, Name: "ids", Impl: transitionsKqm.NewIdsTransitions() }})
 		di.ToResolve(defines.TransitionPrefix+"kqm"+"/"+"json", func() interface{} { return workflow.ServiceTransitionMapping{ ServiceName: name, Name: "json", Impl: transitionsKqm.NewJsonTransitions() }})
 		di.ToResolve(defines.TransitionPrefix+"kqm"+"/"+"list", func() interface{} { return workflow.ServiceTransitionMapping{ ServiceName: name, Name: "list", Impl: transitionsKqm.NewListTransitions() }})
+		di.ToResolve(defines.TransitionPrefix+"kqm"+"/"+"memory", func() interface{} { return workflow.ServiceTransitionMapping{ ServiceName: name, Name: "memory", Impl: transitionsKqm.NewMemoryTransitions() }})
 		di.ToResolve(defines.TransitionPrefix+"kqm"+"/"+"rest", func() interface{} { return workflow.ServiceTransitionMapping{ ServiceName: name, Name: "rest", Impl: transitionsKqm.NewRestTransitions() }})
 		di.ToResolve(defines.TransitionPrefix+"kqm"+"/"+"scheduler", func() interface{} { return workflow.ServiceTransitionMapping{ ServiceName: name, Name: "scheduler", Impl: transitionsKqm.NewSchedulerTransitions() }})
 		di.ToResolve(defines.TransitionPrefix+"kqm"+"/"+"value", func() interface{} { return workflow.ServiceTransitionMapping{ ServiceName: name, Name: "value", Impl: transitionsKqm.NewValueTransitions() }})

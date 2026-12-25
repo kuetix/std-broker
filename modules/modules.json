@@ -1378,6 +1378,121 @@
       }
     ]
   },
+  "kqm/memory": {
+    "info": {
+      "go_module": "github.com/kuetix/std-broker",
+      "namespace": "kqm",
+      "class": "memory",
+      "label": "Memory Module",
+      "description": "Handles memory operations for kqm service"
+    },
+    "methods": [
+      {
+        "value": "GC",
+        "label": "GC() (r domain.FlowStepResult)",
+        "names": "GC() r",
+        "types": "GC() domain.FlowStepResult",
+        "description": "Function with 0 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/memory.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "memory",
+          "name": "GC",
+          "receiver_type": "*memoryTransitions",
+          "num_in": 0,
+          "num_out": 1,
+          "arg_types": null,
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": null,
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Stats",
+        "label": "Stats() (r domain.FlowStepResult)",
+        "names": "Stats() r",
+        "types": "Stats() domain.FlowStepResult",
+        "description": "Function with 0 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/memory.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "memory",
+          "name": "Stats",
+          "receiver_type": "*memoryTransitions",
+          "num_in": 0,
+          "num_out": 1,
+          "arg_types": null,
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": null,
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "GC",
+        "label": "GC() (r domain.FlowStepResult)",
+        "names": "GC() r",
+        "types": "GC() domain.FlowStepResult",
+        "description": "Function with 0 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/memory.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "memory",
+          "name": "GC",
+          "receiver_type": "*memoryTransitions",
+          "num_in": 0,
+          "num_out": 1,
+          "arg_types": null,
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": null,
+          "return_names": [
+            "r"
+          ]
+        }
+      },
+      {
+        "value": "Stats",
+        "label": "Stats() (r domain.FlowStepResult)",
+        "names": "Stats() r",
+        "types": "Stats() domain.FlowStepResult",
+        "description": "Function with 0 input(s) and 1 output(s)",
+        "method": {
+          "go_module": "github.com/kuetix/std-broker",
+          "file_path": "modules/kqm/transitions/memory.go",
+          "module_path": "modules",
+          "namespace": "kqm",
+          "class": "memory",
+          "name": "Stats",
+          "receiver_type": "*memoryTransitions",
+          "num_in": 0,
+          "num_out": 1,
+          "arg_types": null,
+          "return_types": [
+            "domain.FlowStepResult"
+          ],
+          "arg_names": null,
+          "return_names": [
+            "r"
+          ]
+        }
+      }
+    ]
+  },
   "kqm/rest": {
     "info": {
       "go_module": "github.com/kuetix/std-broker",
